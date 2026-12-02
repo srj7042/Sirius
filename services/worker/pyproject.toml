@@ -1,0 +1,19 @@
+[project]
+name = "sirius-worker"
+version = "0.1.0"
+description = "SIRIUS — Background Intelligence Engine (Celery + Redis Workers)"
+requires-python = ">=3.11"
+dependencies = [
+    "celery>=5.4.0",
+    "redis>=5.2.0",
+    "sqlalchemy>=2.0.35",
+    "psycopg2-binary>=2.9.10",
+    "httpx>=0.27.0",
+    "feedparser>=6.0.11",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "cryptography>=43.0.0",
+]
+
+[tool.uv]
+package = false

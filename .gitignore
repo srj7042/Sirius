@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Next.js
+apps/web/.next/
+apps/web/out/
+apps/web/build/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+jwt_secret.txt
+*.pem
+*.key
+
+# Databases & Logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+
+# OS & IDE
+.DS_Store
+.vscode/
+.idea/
+coverage/
+htmlcov/

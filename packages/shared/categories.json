@@ -1,0 +1,66 @@
+[
+  {
+    "slug": "ai-ml-genai",
+    "name": "AI/ML & Generative AI",
+    "description": "LLMs, AI agents, MCP, RAG, model releases, AI research, benchmarks and infrastructure.",
+    "is_optional": false,
+    "default_enabled": true,
+    "sort_order": 1
+  },
+  {
+    "slug": "backend-engineering",
+    "name": "Backend Engineering",
+    "description": "Java, Spring Boot, Python, FastAPI, Node.js, Go, databases, APIs, distributed systems, architecture.",
+    "is_optional": false,
+    "default_enabled": true,
+    "sort_order": 2
+  },
+  {
+    "slug": "new-tech-stacks",
+    "name": "New Technology Stacks",
+    "description": "New frameworks, libraries, languages, developer tools, open-source launches and version releases.",
+    "is_optional": false,
+    "default_enabled": true,
+    "sort_order": 3
+  },
+  {
+    "slug": "cloud-devops",
+    "name": "Cloud & DevOps",
+    "description": "AWS, Azure, GCP, Docker, Kubernetes, Terraform, serverless, observability and infrastructure.",
+    "is_optional": false,
+    "default_enabled": true,
+    "sort_order": 4
+  },
+  {
+    "slug": "github-trending",
+    "name": "GitHub Trending",
+    "description": "Trending repositories, new open-source projects, stars, contributors, activity and releases.",
+    "is_optional": false,
+    "default_enabled": true,
+    "sort_order": 5
+  },
+  {
+    "slug": "tech-business",
+    "name": "Tech Business",
+    "description": "Startup funding, acquisitions, company launches, industry developments and major product announcements.",
+    "is_optional": false,
+    "default_enabled": true,
+    "sort_order": 6
+  },
+  {
+    "slug": "career-internships",
+    "name": "Career & Internships",
+    "description": "Remote and India-based internships, backend/AI/ML/SWE jobs, hackathons and open-source programs.",
+    "is_optional": false,
+    "default_enabled": true,
+    "sort_order": 7
+  },
+  {
+    "slug": "cybersecurity",
+    "name": "Cybersecurity",
+    "description": "Security advisories, CVEs, application security and infrastructure hardening (optional, disabled by default).",
+    "is_optional": true,
+    "default_enabled": false,
+    "sort_order": 8
+  }
+]

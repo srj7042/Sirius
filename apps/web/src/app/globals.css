@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+:root {
+  --sirius-bg: #090b10;
+  --sirius-surface: #0f131c;
+  --sirius-surface-elevated: #151b28;
+  --sirius-border: rgba(148, 163, 184, 0.14);
+  --sirius-text: #f1f5f9;
+  --sirius-text-muted: #94a3b8;
+  --sirius-accent: #38bdf8;
+  --sirius-accent-muted: rgba(56, 189, 248, 0.14);
+}
+
+html.light {
+  --sirius-bg: #f8fafc;
+  --sirius-surface: #ffffff;
+  --sirius-surface-elevated: #f1f5f9;
+  --sirius-border: rgba(15, 23, 42, 0.1);
+  --sirius-text: #0f172a;
+  --sirius-text-muted: #475569;
+  --sirius-accent: #0284c7;
+  --sirius-accent-muted: rgba(2, 132, 199, 0.12);
+}
+
+body {
+  background-color: var(--sirius-bg);
+  color: var(--sirius-text);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sirius-card {
+  background: var(--sirius-surface);
+  border: 1px solid var(--sirius-border);
+  border-radius: 0.75rem;
+}
+
+.sirius-glass {
+  background: color-mix(in srgb, var(--sirius-surface) 82%, transparent);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--sirius-border);
+}
