@@ -36,6 +36,13 @@ export default function ProjectsPage() {
     queryFn: () => apiFetch<{ status: string; connected: boolean; github_username?: string }>("/projects/github/status"),
   });
 
+  const connectGithubMutation = useMutation({
+    mutationFn: () => apiFetch<{ authorize_url: string }>("/projects/github/authorize"),
+    onSuccess: (res) => {
+      window.location.href = res.authorize_url;
+    },
+  });
+
   const createMutation = useMutation({
     mutationFn: () =>
       apiFetch("/projects", {
@@ -101,7 +108,14 @@ export default function ProjectsPage() {
           ) : ghStatus?.connected ? (
             <span className="text-emerald-400">Connected as @{ghStatus.github_username}</span>
           ) : (
-            <span>GitHub Not Connected</span>
+            <button
+              type="button"
+              onClick={() => connectGithubMutation.mutate()}
+              disabled={connectGithubMutation.isPending}
+              className="font-medium text-sky-400 hover:underline"
+            >
+              {connectGithubMutation.isPending ? "Redirecting to GitHub..." : "Connect GitHub"}
+            </button>
           )}
         </div>
       </div>
