@@ -3,11 +3,12 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Optional
+from urllib.parse import urlparse
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 import jwt
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -35,6 +36,16 @@ from integrations.github.client import (  # noqa: E402
 router = APIRouter(prefix="/projects", tags=["projects"])
 
 
+def _validate_http_url(v: Optional[str]) -> Optional[str]:
+    if v is None or not v.strip():
+        return None
+    cleaned = v.strip()
+    parsed = urlparse(cleaned)
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+        raise ValueError("Repository URL must use http:// or https:// with a valid host.")
+    return cleaned
+
+
 class ProjectCreateRequest(BaseModel):
     name: str = Field(min_length=1, max_length=160)
     description: Optional[str] = None
@@ -44,6 +55,11 @@ class ProjectCreateRequest(BaseModel):
     status: str = Field(default="active", pattern="^(active|paused|archived)$")
     technologies: List[str] = Field(default_factory=list)
 
+    @field_validator("repo_url")
+    @classmethod
+    def check_repo_url(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_http_url(v)
+
 
 class ProjectUpdateRequest(BaseModel):
     name: Optional[str] = Field(default=None, min_length=1, max_length=160)
@@ -52,6 +68,11 @@ class ProjectUpdateRequest(BaseModel):
     status: Optional[str] = Field(default=None, pattern="^(active|paused|archived)$")
     primary_language: Optional[str] = None
     technologies: Optional[List[str]] = None
+
+    @field_validator("repo_url")
+    @classmethod
+    def check_repo_url(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_http_url(v)
 
 
 class ManifestAnalyzeRequest(BaseModel):
@@ -237,23 +258,38 @@ async def analyze_manifest(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found.")
 
     detected = parse_manifest_file(payload.filename, payload.content)
-    existing = {t.name.lower() for t in proj.technologies}
+    existing_map = {t.name.lower(): t for t in proj.technologies}
     added = 0
+    updated = 0
     for dep in detected:
-        if dep.name.lower() not in existing:
-            db.add(
-                ProjectTechnology(
-                    project_id=proj.id,
-                    user_id=current_user.id,
-                    name=dep.name,
-                    category=dep.category,
-                    version=dep.version,
-                    source_file=dep.source_file,
-                    is_manual=False,
-                )
+        key = dep.name.lower()
+        if key not in existing_map:
+            new_tech = ProjectTechnology(
+                project_id=proj.id,
+                user_id=current_user.id,
+                name=dep.name,
+                category=dep.category,
+                version=dep.version,
+                source_file=dep.source_file,
+                is_manual=False,
             )
-            existing.add(dep.name.lower())
+            db.add(new_tech)
+            existing_map[key] = new_tech
             added += 1
+        else:
+            existing_tech = existing_map[key]
+            changed = False
+            if dep.version and existing_tech.version != dep.version:
+                existing_tech.version = dep.version
+                changed = True
+            if dep.source_file and existing_tech.source_file != dep.source_file:
+                existing_tech.source_file = dep.source_file
+                changed = True
+            if existing_tech.is_manual:
+                existing_tech.is_manual = False
+                changed = True
+            if changed:
+                updated += 1
 
     manifests = list(proj.detected_manifests or [])
     if payload.filename not in manifests:
@@ -262,7 +298,7 @@ async def analyze_manifest(
     proj.last_analyzed_at = datetime.now(timezone.utc)
     await db.commit()
 
-    return {"detected_count": len(detected), "added_count": added}
+    return {"detected_count": len(detected), "added_count": added, "updated_count": updated}
 
 
 @router.get("/github/status")

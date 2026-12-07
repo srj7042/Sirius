@@ -1,7 +1,8 @@
-from typing import List, Optional
+from typing import List, Literal, Optional
+from zoneinfo import available_timezones
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -25,21 +26,28 @@ class InterestInput(BaseModel):
 
 
 class PreferencesUpdateRequest(BaseModel):
-    experience_level: Optional[str] = None
+    experience_level: Optional[Literal["student", "junior", "intermediate", "senior"]] = None
     career_goals: Optional[List[str]] = None
     preferred_languages: Optional[List[str]] = None
     preferred_stacks: Optional[List[str]] = None
     preferred_locations: Optional[List[str]] = None
     preferred_roles: Optional[List[str]] = None
-    news_frequency: Optional[str] = None
+    news_frequency: Optional[Literal["daily", "realtime", "weekly"]] = None
     enabled_categories: Optional[List[str]] = None
     cybersecurity_enabled: Optional[bool] = None
     allow_llm_analysis: Optional[bool] = None
-    theme: Optional[str] = None
-    timezone: Optional[str] = None
+    theme: Optional[Literal["dark", "light"]] = None
+    timezone: Optional[str] = Field(default=None, max_length=64)
     skills: Optional[List[SkillInput]] = None
     interests: Optional[List[InterestInput]] = None
     complete_onboarding: bool = False
+
+    @field_validator("timezone")
+    @classmethod
+    def validate_timezone(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and v not in available_timezones():
+            raise ValueError("Invalid IANA timezone.")
+        return v
 
 
 @router.get("/categories")
