@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { NewsCard } from "@/components/news-card";
+import { QueryError } from "@/components/query-error";
 import { apiFetch } from "@/lib/api";
 import type { NewsArticleItem } from "@shared/types";
 
@@ -20,7 +21,7 @@ export default function CategoryFeedPage() {
   const slug = params.slug;
   const qc = useQueryClient();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["category-feed", slug],
     queryFn: () => apiFetch<NewsArticleItem[]>(`/news/feed?category=${encodeURIComponent(slug)}`),
   });
@@ -42,6 +43,8 @@ export default function CategoryFeedPage() {
 
       {isLoading ? (
         <div className="text-sm" style={{ color: "var(--sirius-text-muted)" }}>Loading category intelligence...</div>
+      ) : error ? (
+        <QueryError error={error} title="Unable to load category intelligence" onRetry={() => refetch()} />
       ) : data && data.length === 0 ? (
         <div className="sirius-card p-6 text-sm" style={{ color: "var(--sirius-text-muted)" }}>
           No stories in this category yet. Refresh live sources on Overview to ingest new articles.

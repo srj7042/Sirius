@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Briefcase, CheckCircle2, ExternalLink } from "lucide-react";
 import { useState } from "react";
+import { QueryError } from "@/components/query-error";
 import { apiFetch } from "@/lib/api";
 
 interface CareerItem {
@@ -35,7 +36,7 @@ export default function CareerRadarPage() {
   if (remoteOnly) params.set("remote_only", "true");
   if (oppType) params.set("opportunity_type", oppType);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["career-radar", indiaOnly, remoteOnly, oppType],
     queryFn: () => apiFetch<CareerItem[]>(`/radar/career?${params.toString()}`),
   });
@@ -53,8 +54,9 @@ export default function CareerRadarPage() {
         <select
           value={oppType}
           onChange={(e) => setOppType(e.target.value)}
-          className="rounded-lg border bg-slate-900 px-3 py-2 text-sm text-slate-100"
-          style={{ borderColor: "var(--sirius-border)" }}
+          aria-label="Filter by opportunity type"
+          className="rounded-lg border px-3 py-2 text-sm"
+          style={{ borderColor: "var(--sirius-border)", background: "var(--sirius-surface)", color: "var(--sirius-text)" }}
         >
           <option value="">All Opportunity Types</option>
           <option value="internship">Internships</option>
@@ -75,6 +77,12 @@ export default function CareerRadarPage() {
 
       {isLoading ? (
         <div className="text-sm" style={{ color: "var(--sirius-text-muted)" }}>Loading verified opportunities...</div>
+      ) : error ? (
+        <QueryError error={error} title="Unable to load Career Radar" onRetry={() => refetch()} />
+      ) : data && data.length === 0 ? (
+        <div className="sirius-card p-6 text-sm" style={{ color: "var(--sirius-text-muted)" }}>
+          No matching verified opportunities found for the current filters.
+        </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {data?.map((opp) => (

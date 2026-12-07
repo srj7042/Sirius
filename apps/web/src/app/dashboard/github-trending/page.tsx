@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, ExternalLink, GitBranch, RefreshCw } from "lucide-react";
 import { useState } from "react";
+import { QueryError } from "@/components/query-error";
 import { apiFetch } from "@/lib/api";
 
 interface RepoItem {
@@ -29,7 +30,7 @@ export default function GitHubTrendingPage() {
   if (language) params.set("language", language);
   if (minStars > 0) params.set("min_stars", String(minStars));
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["github-trending", language, minStars],
     queryFn: () => apiFetch<RepoItem[]>(`/radar/github-trending?${params.toString()}`),
   });
@@ -67,6 +68,7 @@ export default function GitHubTrendingPage() {
         <input
           value={language}
           onChange={(e) => setLanguage(e.target.value)}
+          aria-label="Filter by programming language"
           placeholder="Language (e.g. Python, TypeScript, Rust)"
           className="rounded-lg border bg-transparent px-3 py-2 text-sm"
           style={{ borderColor: "var(--sirius-border)" }}
@@ -74,8 +76,9 @@ export default function GitHubTrendingPage() {
         <select
           value={minStars}
           onChange={(e) => setMinStars(Number(e.target.value))}
-          className="rounded-lg border bg-slate-900 px-3 py-2 text-sm text-slate-100"
-          style={{ borderColor: "var(--sirius-border)" }}
+          aria-label="Filter by minimum stars"
+          className="rounded-lg border px-3 py-2 text-sm"
+          style={{ borderColor: "var(--sirius-border)", background: "var(--sirius-surface)", color: "var(--sirius-text)" }}
         >
           <option value={0}>Any Stars</option>
           <option value={1000}>1,000+ Stars</option>
@@ -83,8 +86,14 @@ export default function GitHubTrendingPage() {
         </select>
       </div>
 
+      {syncMutation.error && (
+        <QueryError error={syncMutation.error} title="GitHub sync failed" />
+      )}
+
       {isLoading ? (
         <div className="text-sm" style={{ color: "var(--sirius-text-muted)" }}>Loading repositories...</div>
+      ) : error ? (
+        <QueryError error={error} title="Unable to load GitHub Trending" onRetry={() => refetch()} />
       ) : data && data.length === 0 ? (
         <div className="sirius-card p-6 text-sm" style={{ color: "var(--sirius-text-muted)" }}>
           No repositories synced yet. Click <strong>Sync from GitHub API</strong> to fetch live trending repositories.

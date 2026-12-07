@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { Briefcase, FolderGit2, GitBranch, RefreshCw, Sparkles } from "lucide-react";
 import { NewsCard } from "@/components/news-card";
+import { QueryError } from "@/components/query-error";
 import { apiFetch } from "@/lib/api";
 import type { NewsArticleItem } from "@shared/types";
 
@@ -42,7 +43,7 @@ interface OverviewData {
 
 export default function OverviewPage() {
   const qc = useQueryClient();
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["overview"],
     queryFn: () => apiFetch<OverviewData>("/news/overview"),
   });
@@ -63,14 +64,7 @@ export default function OverviewPage() {
   }
 
   if (error) {
-    return (
-      <div className="sirius-card p-6">
-        <p className="mb-3 text-sm text-red-400">Unable to load overview: {error.message}</p>
-        <Link href="/login" className="text-xs font-medium text-sky-400 hover:underline">
-          Sign in to access your SIRIUS dashboard →
-        </Link>
-      </div>
-    );
+    return <QueryError error={error} title="Unable to load overview" onRetry={() => refetch()} />;
   }
 
   return (
@@ -92,6 +86,10 @@ export default function OverviewPage() {
           {ingestMutation.isPending ? "Ingesting Sources..." : "Refresh Live Sources"}
         </button>
       </div>
+
+      {ingestMutation.error && (
+        <QueryError error={ingestMutation.error} title="Source refresh failed" />
+      )}
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="sirius-card p-4">

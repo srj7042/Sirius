@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FolderGit2, GitBranch, Plus, Trash2 } from "lucide-react";
 import { FormEvent, useState } from "react";
+import { QueryError } from "@/components/query-error";
 import { apiFetch } from "@/lib/api";
 import type { ProjectItem } from "@shared/types";
 
@@ -26,7 +27,7 @@ export default function ProjectsPage() {
   const [manifestContent, setManifestContent] = useState("");
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
 
-  const { data: projects, isLoading } = useQuery({
+  const { data: projects, isLoading, error, refetch } = useQuery({
     queryKey: ["projects"],
     queryFn: () => apiFetch<ProjectWithRecs[]>("/projects"),
   });
@@ -152,6 +153,10 @@ export default function ProjectsPage() {
         </div>
       </form>
 
+      {(createMutation.error || analyzeMutation.error) && (
+        <QueryError error={createMutation.error || analyzeMutation.error} title="Project action failed" />
+      )}
+
       {selectedProjectId && (
         <div className="sirius-card space-y-3 p-5">
           <h3 className="text-sm font-semibold">Analyze Untrusted Manifest File</h3>
@@ -159,8 +164,9 @@ export default function ProjectsPage() {
             <select
               value={manifestName}
               onChange={(e) => setManifestName(e.target.value)}
-              className="rounded-lg border bg-slate-900 px-3 py-2 text-xs text-slate-100"
-              style={{ borderColor: "var(--sirius-border)" }}
+              aria-label="Manifest file type"
+              className="rounded-lg border px-3 py-2 text-xs"
+              style={{ borderColor: "var(--sirius-border)", background: "var(--sirius-surface)", color: "var(--sirius-text)" }}
             >
               <option value="requirements.txt">requirements.txt</option>
               <option value="package.json">package.json</option>
@@ -199,6 +205,8 @@ export default function ProjectsPage() {
 
       {isLoading ? (
         <div className="text-sm" style={{ color: "var(--sirius-text-muted)" }}>Loading projects...</div>
+      ) : error ? (
+        <QueryError error={error} title="Unable to load projects" onRetry={() => refetch()} />
       ) : projects && projects.length === 0 ? (
         <div className="sirius-card p-6 text-sm" style={{ color: "var(--sirius-text-muted)" }}>
           No projects yet. Add your first project above to unlock project-aware news ranking and stack recommendations.
@@ -217,8 +225,9 @@ export default function ProjectsPage() {
                     <select
                       value={proj.status}
                       onChange={(e) => statusMutation.mutate({ id: proj.id, status: e.target.value })}
-                      className="rounded border bg-slate-900 px-2 py-1 text-xs text-slate-100"
-                      style={{ borderColor: "var(--sirius-border)" }}
+                      aria-label={`Project status for ${proj.name}`}
+                      className="rounded border px-2 py-1 text-xs"
+                      style={{ borderColor: "var(--sirius-border)", background: "var(--sirius-surface)", color: "var(--sirius-text)" }}
                     >
                       <option value="active">Active</option>
                       <option value="paused">Paused</option>

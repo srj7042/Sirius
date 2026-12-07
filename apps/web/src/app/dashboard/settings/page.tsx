@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { QueryError } from "@/components/query-error";
 import { apiFetch } from "@/lib/api";
 
 export default function SettingsPage() {
@@ -10,7 +11,7 @@ export default function SettingsPage() {
   const router = useRouter();
   const [linkTokenInfo, setLinkTokenInfo] = useState<{ command: string; expires_at: string } | null>(null);
 
-  const { data: prefs } = useQuery({
+  const { data: prefs, error: prefsError } = useQuery({
     queryKey: ["preferences"],
     queryFn: () => apiFetch<{ cybersecurity_enabled: boolean; allow_llm_analysis: boolean; news_frequency: string }>("/preferences"),
   });
@@ -66,6 +67,10 @@ export default function SettingsPage() {
         </button>
       </div>
 
+      {(prefsError || updatePref.error || genToken.error) && (
+        <QueryError error={prefsError || updatePref.error || genToken.error} title="Settings request failed" />
+      )}
+
       <section className="sirius-card space-y-4 p-5">
         <h2 className="text-sm font-semibold">Intelligence & Privacy Controls</h2>
         <label className="flex items-center justify-between text-xs">
@@ -85,6 +90,10 @@ export default function SettingsPage() {
           />
         </label>
       </section>
+
+      {(prefsError || updatePref.error || genToken.error) && (
+        <QueryError error={prefsError || updatePref.error || genToken.error} title="Settings request failed" />
+      )}
 
       <section className="sirius-card space-y-4 p-5">
         <h2 className="text-sm font-semibold">Telegram AI Bot</h2>

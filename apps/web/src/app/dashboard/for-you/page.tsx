@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { NewsCard } from "@/components/news-card";
+import { QueryError } from "@/components/query-error";
 import { apiFetch } from "@/lib/api";
 import type { NewsArticleItem } from "@shared/types";
 
@@ -18,7 +19,7 @@ export default function ForYouPage() {
   if (category) params.set("category", category);
   if (technology) params.set("technology", technology);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["feed", q, category, technology],
     queryFn: () => apiFetch<NewsArticleItem[]>(`/news/feed?${params.toString()}`),
   });
@@ -50,6 +51,7 @@ export default function ForYouPage() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            aria-label="Search intelligence feed"
             placeholder="Search headlines, summaries, tags..."
             className="w-full rounded-lg border bg-transparent pl-9 pr-3 py-2 text-sm outline-none focus:border-sky-500"
             style={{ borderColor: "var(--sirius-border)" }}
@@ -58,8 +60,9 @@ export default function ForYouPage() {
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="rounded-lg border bg-slate-900 px-3 py-2 text-sm text-slate-100"
-          style={{ borderColor: "var(--sirius-border)" }}
+          aria-label="Filter by category"
+          className="rounded-lg border px-3 py-2 text-sm"
+          style={{ borderColor: "var(--sirius-border)", background: "var(--sirius-surface)", color: "var(--sirius-text)" }}
         >
           <option value="">All Enabled Categories</option>
           <option value="ai-ml-genai">AI/ML & Generative AI</option>
@@ -73,6 +76,7 @@ export default function ForYouPage() {
         <input
           value={technology}
           onChange={(e) => setTechnology(e.target.value)}
+          aria-label="Filter by technology"
           placeholder="Filter tech (e.g. python)"
           className="rounded-lg border bg-transparent px-3 py-2 text-sm outline-none focus:border-sky-500"
           style={{ borderColor: "var(--sirius-border)" }}
@@ -81,6 +85,8 @@ export default function ForYouPage() {
 
       {isLoading ? (
         <div className="text-sm" style={{ color: "var(--sirius-text-muted)" }}>Ranking personalized feed...</div>
+      ) : error ? (
+        <QueryError error={error} title="Unable to load personalized feed" onRetry={() => refetch()} />
       ) : data && data.length === 0 ? (
         <div className="sirius-card p-6 text-sm" style={{ color: "var(--sirius-text-muted)" }}>
           No matching articles found. Try clearing filters or refreshing sources on the Overview page.
