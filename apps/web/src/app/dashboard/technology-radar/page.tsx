@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Compass, ExternalLink } from "lucide-react";
+import { QueryError } from "@/components/query-error";
 import { apiFetch } from "@/lib/api";
 
 interface TechProfile {
@@ -20,7 +21,7 @@ interface TechProfile {
 }
 
 export default function TechnologyRadarPage() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["tech-radar"],
     queryFn: () => apiFetch<TechProfile[]>("/radar/technologies"),
   });
@@ -36,6 +37,12 @@ export default function TechnologyRadarPage() {
 
       {isLoading ? (
         <div className="text-sm" style={{ color: "var(--sirius-text-muted)" }}>Loading radar...</div>
+      ) : error ? (
+        <QueryError error={error} title="Unable to load Technology Radar" onRetry={() => refetch()} />
+      ) : data && data.length === 0 ? (
+        <div className="sirius-card p-6 text-sm" style={{ color: "var(--sirius-text-muted)" }}>
+          No technology profiles available yet.
+        </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {data?.map((tech) => (

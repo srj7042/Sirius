@@ -2,12 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { NewsCard } from "@/components/news-card";
+import { QueryError } from "@/components/query-error";
 import { apiFetch } from "@/lib/api";
 import type { NewsArticleItem } from "@shared/types";
 
 export default function SavedIntelligencePage() {
   const qc = useQueryClient();
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["saved-articles"],
     queryFn: () => apiFetch<NewsArticleItem[]>("/news/saved"),
   });
@@ -28,6 +29,8 @@ export default function SavedIntelligencePage() {
 
       {isLoading ? (
         <div className="text-sm" style={{ color: "var(--sirius-text-muted)" }}>Loading saved articles...</div>
+      ) : error ? (
+        <QueryError error={error} title="Unable to load saved articles" onRetry={() => refetch()} />
       ) : data && data.length === 0 ? (
         <div className="sirius-card p-6 text-sm" style={{ color: "var(--sirius-text-muted)" }}>
           You haven&apos;t saved any articles yet. Click Save on any intelligence card to bookmark it here.
